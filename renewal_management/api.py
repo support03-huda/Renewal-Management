@@ -55,5 +55,16 @@ def renewal_action(name=None, key=None, action=None, new_expiry_date=None):
 	return page(_("Done"), msg, "green")
 
 
+HOME = "/desk/renewal-management"
+
+
 def page(title, message, indicator):
-	frappe.respond_as_web_page(title, message, indicator_color=indicator, http_status_code=200)
+	# The button goes to the Renewal dashboard, not "/" (another app may own the site's home page).
+	frappe.respond_as_web_page(
+		title,
+		message,
+		indicator_color=indicator,
+		http_status_code=200,
+		primary_action=HOME,
+		primary_label=_("Home"),
+	)

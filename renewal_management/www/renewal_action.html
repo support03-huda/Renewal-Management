@@ -1,5 +1,15 @@
 {% extends "templates/web.html" %}
 
+{# Own top bar: "Home" goes to the Renewal dashboard, not "/" (another app may own the site's home page). #}
+{% block navbar %}
+<nav style="border-bottom:1px solid var(--border-color, #E5E7EB);padding:14px 0">
+	<div class="container">
+		<a href="/desk/renewal-management" style="font-size:16px;font-weight:600;color:var(--text-color, #111827);text-decoration:none">{{ _("Home") }}</a>
+	</div>
+</nav>
+{% endblock %}
+{% block footer %}{% endblock %}
+
 {% block page_content %}
 <div style="max-width:520px;margin:40px auto">
 {% if not doc or not action %}
