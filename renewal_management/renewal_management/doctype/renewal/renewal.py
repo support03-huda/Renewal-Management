@@ -1,3 +1,4 @@
+# Last edited: 2026-11-21
 # Copyright (c) 2026, huda and contributors
 # For license information, please see license.txt
 
@@ -28,6 +29,9 @@ class Renewal(Document):
 			self.assigned_to = frappe.session.user
 
 	def validate(self):
+		# 2026-11-21: Stock and Sell - only one of the two may be ticked
+		if self.is_stock and self.is_sell:
+			frappe.throw(_("Tick either Stock or Sell, not both"))
 		if not self.product_name:
 			self.product_name = self.product_type
 		if not self.expiry_date and self.start_date and CYCLE_MONTHS.get(self.billing_cycle):

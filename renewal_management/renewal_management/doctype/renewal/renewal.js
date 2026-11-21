@@ -1,8 +1,23 @@
+// Last edited: 2026-11-21
 // Copyright (c) 2026, huda and contributors
 // For license information, please see license.txt
 
 frappe.ui.form.on("Renewal", {
+	// 2026-11-21: Stock and Sell - only one can be ticked; ticking one unticks the other
+	is_stock(frm) {
+		if (frm.doc.is_stock && frm.doc.is_sell) frm.set_value("is_sell", 0);
+	},
+	is_sell(frm) {
+		if (frm.doc.is_sell && frm.doc.is_stock) frm.set_value("is_stock", 0);
+	},
+
+	// 2026-11-21: bigger Stock / Sell tick boxes (runs on every form load, new forms too)
+	onload_post_render() {
+		big_stock_sell_ticks();
+	},
+
 	refresh(frm) {
+		big_stock_sell_ticks();
 		if (frm.is_new()) {
 			if (!frm.doc.expiry_date) set_expiry(frm);
 			return;
@@ -91,4 +106,42 @@ function mark_lost(frm) {
 		(values) => frm.call("mark_lost", { reason: values.reason }).then(() => frm.reload_doc()),
 		__("Mark Lost"), __("Mark Lost")
 	);
+}
+
+// 2026-11-21: Stock / Sell tick boxes and labels drawn larger than Frappe's default checkboxes
+function big_stock_sell_ticks() {
+	if (document.getElementById("renewal-stock-sell-style")) return;
+	const f = '.frappe-control[data-fieldname="is_stock"], .frappe-control[data-fieldname="is_sell"]';
+	$(`<style id="renewal-stock-sell-style">
+		:is(${f}) input[type="checkbox"] {
+			width: 22px !important;
+			height: 22px !important;
+			margin-right: 10px !important;
+			cursor: pointer;
+		}
+		:is(${f}) .checkbox label { display: flex; align-items: center; }
+		:is(${f}) .label-area { font-size: 16px !important; font-weight: 600; }
+
+		/* 2026-11-21: each tick box in its own coloured box; the ticked one lights up
+		   (blue Stock, purple Sell - same colours as the list pills) */
+		:is(${f}) .checkbox {
+			margin: 0;
+			padding: 12px 16px;
+			border-radius: 10px;
+			border: 2px solid #D1D5DB;
+			transition: background .15s, border-color .15s, box-shadow .15s;
+		}
+		.frappe-control[data-fieldname="is_stock"] .checkbox { border-color: #93C5FD; background: #EFF6FF; }
+		.frappe-control[data-fieldname="is_sell"] .checkbox { border-color: #C4B5FD; background: #F5F3FF; }
+		.frappe-control[data-fieldname="is_stock"] .checkbox:has(input:checked) {
+			background: #DBEAFE; border-color: #2563EB; box-shadow: 0 0 0 3px #BFDBFE;
+		}
+		.frappe-control[data-fieldname="is_sell"] .checkbox:has(input:checked) {
+			background: #EDE9FE; border-color: #7C3AED; box-shadow: 0 0 0 3px #DDD6FE;
+		}
+		.frappe-control[data-fieldname="is_stock"] input[type="checkbox"] { accent-color: #2563EB; }
+		.frappe-control[data-fieldname="is_sell"] input[type="checkbox"] { accent-color: #7C3AED; }
+		.frappe-control[data-fieldname="is_stock"] .checkbox:has(input:checked) .label-area { color: #1D4ED8; }
+		.frappe-control[data-fieldname="is_sell"] .checkbox:has(input:checked) .label-area { color: #6D28D9; }
+	</style>`).appendTo("head");
 }
