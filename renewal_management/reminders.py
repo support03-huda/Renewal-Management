@@ -1,3 +1,4 @@
+# Last edited: 2026-12-14
 # Copyright (c) 2026, huda and contributors
 # For license information, please see license.txt
 
@@ -320,6 +321,20 @@ def summary_body(groups, events, today_):
 			f'font-size:14px;font-weight:600">{_("Nothing is due for renewal today.")}</div>'
 		)
 	home = frappe.utils.get_url("/desk/renewal-management")
+	# 2026-12-14: greeting above the report and closing line below it, both from Renewal Settings
+	esc = frappe.utils.escape_html
+	greeting = esc(settings().get("summary_greeting") or "")
+	closing = esc(settings().get("summary_closing") or "")
+	greeting_row = (
+		f'<tr><td style="padding:22px 26px 0 26px;color:#111827;font-size:16px;font-weight:600">{greeting}</td></tr>'
+		if greeting
+		else ""
+	)
+	closing_row = (
+		f'<tr><td style="padding:14px 26px 4px 26px;color:#111827;font-size:15px;font-weight:600">{closing}</td></tr>'
+		if closing
+		else ""
+	)
 	return f"""
 <div style="background:#F3F4F6;padding:28px 12px;font-family:Segoe UI,Helvetica,Arial,sans-serif">
  <table role="presentation" cellpadding="0" cellspacing="0" style="max-width:680px;width:100%;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #E5E7EB">
@@ -328,10 +343,12 @@ def summary_body(groups, events, today_):
    <div style="color:#ffffff;font-size:22px;font-weight:700;margin-top:4px">{_("Renewal Summary")}</div>
    <div style="color:#D1D5DB;font-size:13px;margin-top:2px">{format_date(today_)}</div>
   </td></tr>
+  {greeting_row}
   <tr><td style="padding:20px 21px 0 21px">
    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{tiles}</tr></table>
   </td></tr>
   <tr><td style="padding:0 26px 10px 26px">{sections}</td></tr>
+  {closing_row}
   <tr><td style="padding:10px 26px 24px 26px;text-align:center">
    <a href="{home}" style="display:inline-block;color:#374151;font-size:13px;font-weight:600;text-decoration:none;border:1px solid #D1D5DB;border-radius:6px;padding:9px 18px">{_("Open Renewal Management")}</a>
   </td></tr>

@@ -9,6 +9,8 @@
   "sender_email",
   "notify_emails",
   "email_customers",
+  "summary_greeting",
+  "summary_closing",
   "sec_defaults",
   "default_remind_before_days",
   "default_follow_up_every",
@@ -49,6 +51,18 @@
    "fieldtype": "Check",
    "label": "Send Reminders to Customers",
    "default": "1"
+  },
+  {
+   "fieldname": "summary_greeting",
+   "fieldtype": "Data",
+   "label": "Daily Summary Greeting",
+   "default": "Good morning,"
+  },
+  {
+   "fieldname": "summary_closing",
+   "fieldtype": "Data",
+   "label": "Daily Summary Closing",
+   "default": "Have a nice day!"
   },
   {
    "fieldname": "sec_defaults",
@@ -100,7 +114,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-07 11:30:00.000000",
+ "modified": "2026-12-14 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Renewal Management",
  "name": "Renewal Settings",
