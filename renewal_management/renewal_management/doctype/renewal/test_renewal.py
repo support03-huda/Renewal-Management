@@ -1,3 +1,4 @@
+# Last edited: 2026-12-14
 # Copyright (c) 2026, huda and contributors
 # For license information, please see license.txt
 
@@ -273,3 +274,27 @@ class TestRenewalReminders(IntegrationTestCase):
 	def test_setting_with_missing_field_does_not_break_login(self):
 		self.assertIsNone(setting("field_that_does_not_exist"))
 		setting("open_dashboard_on_login")  # must not raise
+
+	# ------------------------------------------------------------ 2026-12-14: Daily Summary Time
+
+	def run_at(self, hhmm, last_run=None):
+		"""2026-12-14: call run_if_due() as if the clock showed `hhmm` today; returns how often daily() ran."""
+		frappe.db.set_single_value("Renewal Settings", "last_daily_run", last_run)
+		clock = frappe.utils.get_datetime(f"{today()} {hhmm}:00")
+		with (
+			settings(daily_run_time="06:00:00"),
+			patch("renewal_management.reminders.now_datetime", return_value=clock),
+			patch("renewal_management.reminders.daily") as daily,
+		):
+			reminders.run_if_due()
+			reminders.run_if_due()  # 2026-12-14: a second check the same day must not run again
+		return daily.call_count
+
+	def test_daily_run_waits_for_its_time(self):
+		self.assertEqual(self.run_at("05:45"), 0)
+
+	def test_daily_run_once_after_its_time(self):
+		self.assertEqual(self.run_at("06:15"), 1)
+
+	def test_daily_run_not_twice_a_day(self):
+		self.assertEqual(self.run_at("10:00", last_run=today()), 0)

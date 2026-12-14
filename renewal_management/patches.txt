@@ -9,3 +9,4 @@ renewal_management.patches.merge_renewed_periods
 renewal_management.patches.enable_desk_access_for_everyone
 renewal_management.patches.enable_customer_reminders
 renewal_management.patches.set_summary_greeting
+renewal_management.patches.set_daily_run_time

@@ -4,6 +4,8 @@
 
 """Daily renewal reminders.
 
+2026-12-14: started by run_if_due() at Renewal Settings > Daily Summary Time (was fixed at 09:00).
+
 Per open Renewal (Active / Due / Expired), every morning:
   - days_left and status are refreshed;
   - from `reminder_start_date` (expiry - remind_before_days) a reminder goes to the
@@ -17,7 +19,18 @@ Renewal Settings > Send Daily Summary To.
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, add_months, format_date, fmt_money, get_url_to_form, getdate, now, today
+from frappe.utils import (  # 2026-12-14: get_time / now_datetime added for the daily-summary time check
+	add_days,
+	add_months,
+	format_date,
+	fmt_money,
+	get_time,
+	get_url_to_form,
+	getdate,
+	now,
+	now_datetime,
+	today,
+)
 
 from renewal_management.api import ACTIONS, action_url
 
@@ -31,6 +44,25 @@ PALETTE = {
 	GREEN: {"stripe": "#16A34A", "text": "#15803D", "tint": "#F0FDF4", "border": "#BBF7D0", "button": "#16A34A", "button_text": "#FFFFFF"},
 }
 OPEN = ["Active", "Due", "Expired"]
+
+
+def run_if_due():
+	"""2026-12-14: called by the scheduler every 15 minutes. Runs daily() once a day, as soon as
+	Renewal Settings > Daily Summary Time has passed (also catches up if the server was down then)."""
+	run_time = settings().get("daily_run_time")  # 2026-12-14: the time comes only from Renewal Settings
+	if not run_time:  # 2026-12-14: no time set = no automatic daily run
+		return
+	current = now_datetime()  # 2026-12-14: site time zone (System Settings)
+	# 2026-12-14: read straight from the database (not the cached settings), so a run is never repeated
+	last_run = frappe.db.get_single_value("Renewal Settings", "last_daily_run")
+	if last_run and getdate(last_run) == current.date():
+		return  # 2026-12-14: already ran today
+	if current.time() < get_time(run_time):  # 2026-12-14: not yet time today
+		return
+	# 2026-12-14: mark today first, so an overlapping check cannot send a second summary
+	frappe.db.set_single_value("Renewal Settings", "last_daily_run", current.date())
+	frappe.db.commit()
+	daily()
 
 
 def daily():

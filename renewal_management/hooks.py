@@ -1,3 +1,4 @@
+# Last edited: 2026-12-14
 app_name = "renewal_management"
 app_title = "Renewal Management"
 app_publisher = "huda"
@@ -13,8 +14,9 @@ after_migrate = ["renewal_management.install.setup_defaults"]
 
 scheduler_events = {
 	"cron": {
-		# Every morning at 09:00: customer reminders, hard calls, bill dates, then one summary email to the team.
-		"0 9 * * *": ["renewal_management.reminders.daily"],
+		# 2026-12-14: checked every 15 minutes; the daily run (customer reminders, hard calls, bill dates,
+		# then the team's summary) starts once Renewal Settings > Daily Summary Time has passed, once a day.
+		"*/15 * * * *": ["renewal_management.reminders.run_if_due"],
 	},
 }
 
